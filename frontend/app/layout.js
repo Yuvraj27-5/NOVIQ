@@ -11,6 +11,9 @@ export const metadata = {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: "/icons/icon-192.png",
   },
+};
+
+export const viewport = {
   themeColor: "#071622",
 };
 
