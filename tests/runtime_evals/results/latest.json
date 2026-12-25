@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-03-08T06:14:15.421720+00:00",
+  "mode": "runtime",
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "pass_rate": 100.0
+  },
+  "suite_summaries": {
+    "runtime": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "suite": "runtime",
+      "case_id": "lifecycle_queued_to_succeeded",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 182
+    },
+    {
+      "suite": "runtime",
+      "case_id": "lifecycle_queued_to_failed",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 20
+    },
+    {
+      "suite": "runtime",
+      "case_id": "retry_transient_then_success",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 21
+    },
+    {
+      "suite": "runtime",
+      "case_id": "retry_exhaustion",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 20
+    },
+    {
+      "suite": "runtime",
+      "case_id": "session_isolation_different_sessions",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 21
+    },
+    {
+      "suite": "runtime",
+      "case_id": "session_isolation_same_session_blocked",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 1540
+    },
+    {
+      "suite": "runtime",
+      "case_id": "event_loop_responsive_during_blocking_orchestration",
+      "passed": true,
+      "failures": [],
+      "duration_ms": 360
+    }
+  ]
+}

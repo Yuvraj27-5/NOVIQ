@@ -1,0 +1,38 @@
+# LangGraph and LangChain dependencies (issue #22 migration target)
+langchain==1.2.10
+langchain-openai==1.1.10
+langchain-google-genai==4.2.1
+langchain-community==0.4.1
+langchain-text-splitters==1.1.1
+langgraph==1.0.10
+langgraph-checkpoint==4.0.1
+langgraph-prebuilt==1.0.8
+
+# FastAPI and web server
+fastapi==0.135.1
+uvicorn[standard]==0.41.0
+python-dotenv==1.2.2
+langfuse==3.14.5
+
+# Data validation and settings
+pydantic==2.12.5
+pydantic-settings==2.13.1
+PyYAML==6.0.2
+
+# Database
+sqlalchemy==2.0.48
+psycopg[binary]==3.2.12
+
+# File handling
+aiofiles==25.1.0
+python-multipart>=0.0.7
+
+# PDF processing and document search
+pypdf==6.8.0
+numpy==2.4.2
+openai==2.26.0
+requests==2.32.5
+
+# Scheduler
+croniter==3.0.0
+cryptography==46.0.5
