@@ -120,6 +120,26 @@ jobs:
           cd frontend
           npm ci
 
+      - name: Report dependency security advisories
+        run: |
+          cd frontend
+          npm audit --json > /tmp/noviq-npm-audit.json || true
+          node <<'NODE'
+          const report = JSON.parse(require("fs").readFileSync("/tmp/noviq-npm-audit.json", "utf8"));
+          const items = Object.values(report.vulnerabilities || {}).map((item) => ({
+            name: item.name,
+            severity: item.severity,
+            direct: item.isDirect,
+            fixAvailable: item.fixAvailable,
+            advisories: (item.via || []).filter((entry) => typeof entry === "object").map((entry) => ({
+              title: entry.title,
+              range: entry.range,
+              url: entry.url
+            }))
+          }));
+          console.log(JSON.stringify({ totals: report.metadata?.vulnerabilities, vulnerabilities: items }, null, 2));
+          NODE
+
       - name: Run frontend checks
         run: |
           cd frontend
