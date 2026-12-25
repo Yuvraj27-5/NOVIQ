@@ -100,7 +100,7 @@ export default function DocumentsPanel({
           </div>
 
           {activeTab === "context" && (
-          <section className="context-section">
+          <section className="context-section" id="documents">
             <button
               type="button"
               className="section-toggle"
@@ -247,7 +247,7 @@ export default function DocumentsPanel({
           </section>
           )}
 
-          {activeTab === "tools" && <ToolsDashboard />}
+          {activeTab === "tools" && <div id="tools"><ToolsDashboard /></div>}
         </>
       )}
     </aside>
