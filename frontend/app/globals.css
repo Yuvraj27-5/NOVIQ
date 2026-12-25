@@ -1690,3 +1690,7 @@ body::before { opacity: .14; background-size: 42px 42px; }
   background:linear-gradient(145deg,#9253ff,#4430d4); box-shadow:0 0 42px rgba(117,67,255,.42);
   transform:skew(-7deg);
 }
+
+.panel-left { display:flex; flex-direction:column; }
+.panel-left .noviq-conversation-list { flex:1; min-height:80px; }
+.panel-right { overflow-y:auto; }
