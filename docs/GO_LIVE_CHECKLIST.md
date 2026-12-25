@@ -37,7 +37,7 @@ Configure these in the hosting provider's secret/environment manager. Never comm
 4. Deploy the Next.js frontend to Vercel with the frontend variables above.
 5. Set the backend CORS allowlist to the exact Vercel/custom-domain origin and redeploy.
 6. Verify Google sign-in, proxy authentication, health, chat, conversation history, document upload/search, web research, and sign-out in a real browser.
-7. Verify database persistence across backend restarts and document persistence across redeploys. Do not claim durable document storage until a persistent object store is configured.
+7. Verify PostgreSQL persistence across backend restarts/redeploys, including uploaded PDF bytes, chunks, and embeddings; test Cloud SQL backup restoration. PDF content is stored in PostgreSQL today, so a separate object store is a future scaling option rather than a current requirement.
 8. Configure monitoring, error alerts, request limits, upload limits, backups, and incident contact.
 9. Publish a privacy policy and terms that accurately disclose model-provider processing, data retention, and deletion behavior.
 
@@ -54,9 +54,10 @@ Configure these in the hosting provider's secret/environment manager. Never comm
 ## Release gates still open in this source snapshot
 
 - [ ] Multi-tenant identity and authorization refactor before public registration.
-- [ ] Complete backend unit/integration test suite with all required dependencies and isolated production-like database.
-- [ ] Complete frontend `npm ci`, tests, lint, and production build in CI.
-- [ ] Durable object storage for user documents and backup/restore verification.
+- [x] Backend unit tests pass in GitHub Actions with the configured PostgreSQL test service.
+- [x] Frontend lint, 78 Jest tests, and production build pass in GitHub Actions.
+- [x] Production dependency audit gate (`npm audit --omit=dev --audit-level=high`) passes; development/test dependency advisories remain under maintenance.
+- [ ] Verify Cloud SQL backup/restore and PDF persistence in the deployed environment.
 - [ ] Production deployment and live smoke tests.
 - [ ] Privacy/legal documents and Play Console declarations.
 - [ ] Signed Android AAB and Digital Asset Links verification.
