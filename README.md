@@ -111,9 +111,16 @@ Frontend (in a second terminal):
 
 ```bash
 cd frontend
-npm install
+# Windows PowerShell
+Copy-Item .env.local.example .env.local
+# macOS / Linux
+cp .env.local.example .env.local
+
+npm ci
 npm run dev
 ```
+
+For this standalone frontend mode, configure the Google OAuth redirect URI as `http://localhost:3000/api/auth/callback/google` and keep the frontend/backend `AGENT_API_KEY` values aligned if backend bearer auth is enabled.
 
 ## Validation
 
