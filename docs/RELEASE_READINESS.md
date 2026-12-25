@@ -4,21 +4,29 @@ Last reviewed: 2026-12-25
 
 ## Current release position
 
-- **Portfolio / HR demonstration:** suitable as an engineering project when run in a controlled environment and when upstream attribution is retained.
-- **Private single-user web deployment:** possible after production secrets, HTTPS hosting, database backups, and the single-user Google sign-in allowlist are configured.
-- **Installable PWA:** the frontend now provides a web app manifest, 192/512px icons, a maskable icon, a service worker, and an offline fallback. Installability still needs verification on the final HTTPS origin.
+- **Portfolio / HR demonstration:** suitable as a controlled engineering demo when the owner-only sign-in is configured and upstream attribution is retained.
+- **Private single-user web deployment:** technically supported by the Cloud Run + Cloud SQL + Vercel runbooks; it still requires owner-supplied cloud configuration, production secrets, HTTPS, backups, and live smoke tests.
+- **Installable PWA:** manifest, icons, service worker, and offline fallback are implemented. Installability must still be verified on the final HTTPS origin and a physical Android device.
 - **Google Play public release:** **not ready**.
+
+## Verified engineering checks
+
+The latest GitHub Actions run on the reviewed source passed:
+- Backend unit-test job.
+- Frontend lint, 78 Jest tests, and Next.js production build.
+- Deterministic repository checks (19 checks).
+- Production dependency security gate: `npm audit --omit=dev --audit-level=high` found no production high/critical advisories.
+
+The full npm audit still reports **5 high and 18 moderate advisories** in the development/test dependency tree. These are not reported by the production-only audit, but should be reviewed and cleaned up as part of ongoing maintenance. Do not claim that the entire dependency tree is vulnerability-free.
 
 ## Release blockers
 
-1. **Multi-user isolation:** `backend/api/routes.py` currently returns the shared `default` user ID. Database models support user IDs in some places, but the request/authentication identity is not propagated consistently through all routes, runtime jobs, document retrieval, and orchestration. Do not open the current backend to public sign-ups: users could share conversations or other state.
-2. **Authentication product flow:** the current NextAuth Google provider uses an email allowlist. It is suitable for a private owner-only deployment, not public self-service registration. A public release needs account lifecycle, verified identity, session revocation, account deletion, rate limiting, and abuse controls.
-3. **Backend test suite:** the previous validation run reported failures/errors and dependency-related skips. Run the complete suite in a dependency-complete environment with an isolated test database and fix all failures before launch.
-4. **Frontend production build:** not verified in the current build environment because dependency installation did not complete. Run `npm ci`, `npm test -- --runInBand`, `npm run lint`, and `npm run build` in CI.
-5. **Production operations:** configure managed PostgreSQL, durable object storage for uploaded documents, backups/restore testing, monitoring, error reporting, rate limits, and secret management. Current local document storage is not a durable multi-instance production storage design.
-6. **Legal and Play listing:** publish a real privacy policy and terms matching the final data flows; complete Google Play Data safety, content rating, target API, screenshots, feature graphic, app icon, contact details, and review requirements.
+1. **Multi-user isolation:** `backend/api/routes.py` currently returns the shared `default` user ID. Database models support user IDs in some places, but authenticated identity is not propagated consistently through all routes, runtime jobs, document retrieval, and orchestration. Do not open public sign-up or invite additional accounts: users could share conversations or other state.
+2. **Authentication product flow:** NextAuth Google sign-in currently uses a single-owner email allowlist. This is suitable for a private beta, not public self-service registration. A public release needs account lifecycle, verified identity, session revocation, account deletion, rate limiting, abuse controls, and authorization tests.
+3. **Production operations:** provision managed PostgreSQL, verify Cloud SQL backup/restore, monitoring, error reporting, rate limits, and secret management. Uploaded PDF bytes, chunks, and embeddings are stored in PostgreSQL in the current implementation; validate database capacity and restore behavior. Consider object storage if document volume grows.
+4. **Legal and Play listing:** publish a privacy policy and terms matching the final data flows; complete Google Play Data safety, content rating, target API, screenshots, feature graphic, app icon, contact details, and review requirements.
 
-## PWA implementation in this release
+## PWA implementation
 
 - Next.js manifest route at `/manifest.webmanifest`.
 - App icons: `/icons/icon-192.png`, `/icons/icon-512.png`, and `/icons/maskable-512.png`.
@@ -29,13 +37,15 @@ Last reviewed: 2026-12-25
 ## Required pre-release checks
 
 - [ ] Deploy the web app to a stable HTTPS domain.
+- [ ] Configure Google OAuth and keep `AUTH_ALLOWED_EMAILS` restricted to the owner's verified account.
 - [ ] Verify manifest and icons using Chrome DevTools > Application > Manifest.
-- [ ] Verify install prompt / Add to Home Screen on Android Chrome.
-- [ ] Verify offline fallback and confirm authenticated data is not cached.
-- [ ] Complete the multi-user identity and data-isolation redesign before public signup.
+- [ ] Verify Add to Home Screen on Android Chrome and offline fallback on a physical device.
+- [ ] Confirm authenticated API responses and private documents are never cached by the service worker.
+- [ ] Complete request-scoped identity and data-isolation redesign before public signup.
 - [ ] Complete security review (authorization, CSRF, XSS, upload limits, SSRF, secrets, rate limits).
-- [ ] Run all frontend and backend tests in CI; no unexplained failures.
-- [ ] Configure production database, persistent file storage, backups, monitoring, and incident contact.
+- [ ] Keep the production-only npm audit gate green and continue reducing development/test advisories.
+- [ ] Verify PostgreSQL PDF persistence across backend restarts/redeploys and test backup restoration.
+- [ ] Configure monitoring, error alerts, and an incident contact.
 - [ ] Publish privacy policy and terms that accurately describe model-provider processing and retention.
 - [ ] Build and sign Android TWA; host `/.well-known/assetlinks.json` on the verified domain.
 - [ ] Complete Play Console listing and policy declarations; submit for review.
@@ -46,6 +56,7 @@ Last reviewed: 2026-12-25
 # Frontend
 cd frontend
 npm ci
+npm audit --omit=dev --audit-level=high
 npm test -- --runInBand
 npm run lint
 npm run build
@@ -55,7 +66,10 @@ python tests/run_repo_checks.py
 python tests/run_unit_tests.py
 ```
 
-## Additional hardening applied in this working release
+## Security boundary
 
-- The Next.js backend proxy now checks the NextAuth session directly at the route handler boundary, in addition to the global middleware. This is defense in depth: an accidental middleware matcher change will not expose the agent proxy.
-- The current account model remains intentionally **single-owner / allowlisted**. Do not enable public registration or invite additional accounts until the backend's global orchestrator and all database/service operations are refactored to use a verified request-scoped user identity. The Google allowlist is not a substitute for multi-tenant data isolation.
+The current account model is intentionally **single-owner / allowlisted**. Do not enable public registration or additional users until the backend's global orchestrator and all database/service operations use a verified request-scoped user identity and isolation tests pass. The Google allowlist and server-side bearer-token proxy are defense-in-depth for the private deployment; they are not a multi-tenant authorization system.
+
+## Attribution
+
+NOVIQ is based on the MIT-licensed Personal Agent project. Retain the original license and see [UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md).
