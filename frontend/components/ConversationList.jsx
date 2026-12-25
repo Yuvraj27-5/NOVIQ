@@ -3,7 +3,7 @@ import { formatRelativeTime, truncateText } from "@/lib/formatters";
 import { getRunPresentation } from "@/lib/runStatus";
 
 export default function ConversationList({
-  conversations, currentConversationId, runStateByConversation, isLoading, error,
+  conversations, currentConversationId, currentView = "chat", runStateByConversation, isLoading, error,
   isCollapsed, onToggleCollapse, onCreateConversation, onSelectConversation,
 }) {
   return (
@@ -16,11 +16,11 @@ export default function ConversationList({
           </div>
           <button className="collapse-button" type="button" onClick={onToggleCollapse} aria-label="Collapse conversations">⮜</button>
           <nav className="noviq-side-nav" aria-label="Main navigation">
-            <Link href="/" className="noviq-nav-link active"><span>⌂</span>Home</Link>
-            <Link href="/" className="noviq-nav-link"><span>▤</span>Chat</Link>
+            <Link href="/" className={`noviq-nav-link ${currentView === "chat" ? "active" : ""}`} aria-current={currentView === "chat" ? "page" : undefined}><span>⌂</span>Home</Link>
+            <a href="#chat-container" className="noviq-nav-link"><span>▤</span>Chat</a>
             <a href="#documents" className="noviq-nav-link"><span>▧</span>Documents</a>
-            <Link href="/activity" className="noviq-nav-link"><span>◷</span>Activity</Link>
-            <Link href="/metrics" className="noviq-nav-link"><span>▥</span>Metrics</Link>
+            <Link href="/activity" className={`noviq-nav-link ${currentView === "activity" ? "active" : ""}`} aria-current={currentView === "activity" ? "page" : undefined}><span>◷</span>Activity</Link>
+            <Link href="/metrics" className={`noviq-nav-link ${currentView === "metrics" ? "active" : ""}`} aria-current={currentView === "metrics" ? "page" : undefined}><span>▥</span>Metrics</Link>
             <a href="#tools" className="noviq-nav-link"><span>✧</span>Tools</a>
           </nav>
           <div className="noviq-sidebar-divider" />
