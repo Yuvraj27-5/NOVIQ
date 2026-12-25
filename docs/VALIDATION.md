@@ -1,32 +1,48 @@
 # Validation status
 
-This document distinguishes checks actually completed from checks that still require a dependency-complete environment or production deployment.
+This document records verified CI results separately from deployment and device checks that still require the owner's cloud accounts or hardware.
 
-## Passed in the prepared source tree
+## Latest verified GitHub Actions checks
 
-- Repository structure checks: **19/19 passed** (`python tests/run_repo_checks.py`).
-- Python syntax compilation: **97 Python files compiled successfully** during the initial preparation pass.
-- ZIP archive integrity: verified for the prepared archive before this release-readiness update.
+The latest completed CI run passed all configured jobs:
+
+- Backend unit tests: **passed** using the PostgreSQL service configured in GitHub Actions.
+- Frontend Jest: **7 suites, 78 tests passed**.
+- Frontend lint: **passed with no lint errors** after correcting the offline-page navigation and stream-cleanup effect.
+- Next.js production build: **passed**.
+- Repository checks: **19/19 passed**.
+- Production dependency security gate: `npm audit --omit=dev --audit-level=high` reported **0 vulnerabilities**.
+
+The lockfile was updated with non-breaking security fixes, including Next.js 16.5.3, NextAuth 5.0.0-beta.32, Auth.js core 0.41.3, sharp 0.35.6, and PostCSS 8.5.23.
+
+The full dependency audit still reports **5 high and 18 moderate advisories** in the development/test dependency tree. The remaining high advisories include test tooling such as jsdom/Jest-related packages and brace-expansion. Do not describe the entire dependency tree as vulnerability-free. Keep reviewing and updating development dependencies.
+
+## Additional repository checks
+
+- Python syntax compilation: **97 Python files compiled successfully** during the preparation pass.
+- PWA source verification: **11/11 checks passed** for the manifest, service worker, offline route, icons, and API/document cache exclusions.
+- ZIP archive integrity: verified for the prepared project archive.
 - Secret-file scan: no `.env`, private key, PEM, or credentials-named files were found in the prepared source tree at the time of the scan.
-- PWA source assets added: manifest route, icons, offline route, and service worker.
 
-## Not verified
+## Not yet verified
 
-- Frontend dependency installation and production build: `npm ci` did not complete in the available environment; consequently `next build`, lint, and Jest were not run successfully.
-- Previous backend unit-test run discovered 240 tests: 84 skipped, 6 failures, and 12 errors. Some errors were missing optional/runtime dependencies (including LangGraph, LangChain integrations, and croniter); scheduler route/dispatch tests also need debugging.
-- Docker Compose runtime and database integration were not run because Docker is unavailable in the build environment.
-- PWA installability, offline behavior, OAuth callback, and mobile-device behavior require verification on a deployed HTTPS domain.
-- Android TWA build and Play Console review have not been performed.
+- Docker Compose end-to-end runtime and database integration on the owner's Windows/Docker environment.
+- Production Cloud Run + Cloud SQL deployment and live health/chat/document smoke tests.
+- Cloud SQL backup restoration and PDF retrieval after a real production redeploy.
+- Vercel production deployment, Google OAuth callback, owner allowlist behavior, and session expiry on the final HTTPS domain.
+- PWA installability and offline behavior on a physical Android device.
+- Android Trusted Web Activity build/signing, Digital Asset Links verification, and Google Play review.
 
 ## Important security boundary
 
-The current backend uses a shared `default` user identity in parts of the API. It must remain behind owner-only access control. It is **not safe for public multi-user sign-up or public Play Store distribution** until per-user identity is propagated through every API, runtime, document, memory, and persistence operation and isolation tests pass.
+The backend still uses a shared `default` user identity in parts of the API. It must remain behind owner-only Google OAuth allowlisting and the server-side bearer-token proxy. It is **not safe for public multi-user sign-up or public Play Store distribution** until request-scoped identity is propagated through every API, runtime, document, memory, background-job, and persistence operation and cross-user isolation tests pass.
 
-## Run the complete checks
+## Re-run the checks
 
 ```bash
 # Frontend (from frontend/)
 npm ci
+npm audit --omit=dev --audit-level=high
 npm test -- --runInBand
 npm run lint
 npm run build
@@ -36,11 +52,10 @@ python tests/run_repo_checks.py
 python tests/run_unit_tests.py
 ```
 
-## Additional release-hardening pass (2026-12-25)
+## Security hardening applied
 
-- Added a direct NextAuth session check inside the `/api/agent/*` route handler as defense in depth; the proxy no longer relies solely on the global middleware matcher for access control.
-- `node --check` passed for the modified route handler and agent proxy module.
-- `python tests/run_repo_checks.py`: 19/19 passed.
-- Python AST parsing passed for 57 backend Python source files.
-- Frontend production build and Jest suite remain unverified in this environment: `npm ci` did not complete before timeout, and the available `node_modules` tree does not contain the Next.js executable. Re-run `npm ci`, `npm test`, `npm run lint`, and `npm run build` in CI.
-- This hardening does not implement multi-tenant identity. Keep the Google OAuth allowlist owner-only; public signup remains blocked.
+- The Next.js agent proxy checks the NextAuth session directly at the route handler boundary as well as through the global auth middleware.
+- Backend requests require the server-side `AGENT_API_KEY` in non-local environments.
+- The frontend never needs to expose the backend bearer token to browser code.
+- Google OAuth email allowlisting is restricted to a private owner-only deployment; it is not a replacement for multi-tenant authorization.
+
