@@ -188,7 +188,7 @@ Cloud Scheduler job provisioning is in scope for #88.
 5. ~~**Next.js API proxy route** (#132) — inject bearer auth server-side for `/api/agent/...` requests.~~ **Done**
 6. **Vercel frontend deploy and preview env wiring** (#127, #186) — connect repo, set private env vars, and finish preview/prod validation through `/api/agent/...`
 7. **Gmail OAuth redirect URIs** (#129) — add Cloud Run and Vercel URLs to Google Cloud Console OAuth credentials; test Gmail OAuth flow
-8. **Backend CI/CD hardening** (#86, #191) — finish the deployment pipeline from the current backend-only workflow and migrate GitHub Actions GCP auth to Workload Identity Federation
+8. **Optional automated deployment** (#86, #191) — add a Cloud Run deploy workflow and Workload Identity Federation if automatic deploys are desired; the current GitHub Actions workflow runs CI checks only
 9. **Cloud Scheduler provisioning** (#88 follow-up) — wire the remaining polling endpoints/jobs into the deployed environment
 10. **GCS document storage** (#79) — optional future offload for higher document volume or lower database storage pressure
 11. **Cold-start tuning** (#87) — optional; revisit once cloud baseline is running
@@ -211,7 +211,7 @@ Cloud Scheduler job provisioning is in scope for #88.
 
 | Issue | Title |
 |-------|-------|
-| #79 | feat: migrate document storage from local filesystem to GCS |
+| #79 | optional: offload PDF objects from PostgreSQL to GCS for scale |
 | #80 | feat: Cloud SQL setup and production database configuration |
 | #81 | docs: GCP deployment architecture decision record |
 | #82 | feat: Secret Manager integration for production API keys |
