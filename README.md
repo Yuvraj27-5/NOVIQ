@@ -71,7 +71,15 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Set `GEMINI_API_KEY` in `.env`. Other integrations and observability providers are optional; see the comments in `.env.example`. Never commit real API keys, OAuth secrets, tokens, or local `.env` files.
+Set `GEMINI_API_KEY` in `.env`. For local Google sign-in, also configure `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and `AUTH_ALLOWED_EMAILS` in `.env`. Create a Google OAuth Web application client and add `http://localhost:3001/api/auth/callback/google` as an authorized redirect URI. Keep the allowlist restricted to your own verified email for the current owner-only release.
+
+Generate an `AUTH_SECRET` locally with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Other integrations and observability providers are optional; see the comments in `.env.example`. Never commit real API keys, OAuth secrets, tokens, or local `.env` files.
 
 ### 2. Start NOVIQ
 
