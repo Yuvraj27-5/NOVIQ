@@ -921,10 +921,11 @@ export default function WorkspaceApp({ view, currentPath, initialConversationId 
   }, [focusComposer, view]);
 
   useEffect(() => {
+    const activeStreamCleanups = activeStreamCleanupsRef.current;
+
     return () => {
       const focusAnimationFrame = focusAnimationFrameRef.current;
       const uploadResetTimer = uploadResetTimerRef.current;
-      const activeStreamCleanups = activeStreamCleanupsRef.current;
 
       if (focusAnimationFrame !== null) {
         cancelAnimationFrame(focusAnimationFrame);
