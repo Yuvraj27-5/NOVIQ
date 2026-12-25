@@ -7,7 +7,7 @@ This document is the architecture decision record (ADR) and deployment plan for 
 Current status:
 - decisions are finalized; this ADR is a record of settled choices (closed via #81).
 - core backend deployment baseline is already landed in-repo: Cloud SQL, Secret Manager, bearer auth, Cloud Run backend service definition, and the Next.js agent proxy (`#80`, `#82`, `#83`, `#85`, `#132`).
-- a backend GitHub Actions deploy workflow now exists; remaining deployment work is frontend/env/auth hardening (`#127`, `#186`, `#191`, `#86`).
+- GitHub Actions currently validates backend/frontend code; production deployment is manual through the Cloud Run and Vercel runbooks. GitHub-to-GCP automated deployment is not configured.
 
 ---
 
@@ -19,7 +19,7 @@ Current status:
 | Frontend hosting | Vercel (free hobby tier) |
 | Auth | Bearer token (long random key in Secret Manager) |
 | Cloud Run min-instances | Backend service: `min-instances=0` (scale-to-zero) |
-| Document storage | Deferred — ephemeral OK for initial deploy; GCS is the target (#79) |
+| Document storage | PDF bytes and chunks stored in PostgreSQL | Cloud SQL-backed persistence; GCS is a future scaling option (#79) |
 | Custom domain | Not initially; `*.run.app` + Vercel-assigned domain |
 | Cost estimate | ~$7–25/month (Cloud SQL $7–20, Cloud Run ~$0–5, Vercel free) |
 
@@ -36,7 +36,7 @@ Limitations:
 - Default developer path still runs locally; remote access depends on finishing the deployment steps below
 - Local `./data` volume is local-only and not backed up (data loss risk)
 - Local auth is optional today; production/shared exposure still requires `AGENT_API_KEY`
-- A backend Cloud Run deploy workflow now exists, but frontend rollout and GitHub-to-GCP auth hardening are still follow-up work
+- A manual Cloud Run deploy script/runbook is provided; Vercel frontend deployment and live smoke tests still require owner configuration
 - Runtime automation primitives exist locally, but external trigger and deployment behavior are not yet productionized
 
 ---
@@ -50,7 +50,7 @@ Limitations:
 | Backend (FastAPI) | Cloud Run | Stateless container; scale to zero; `min-instances=0` |
 | Frontend (Next.js) | Vercel | Free hobby tier; zero code changes; best Next.js DX |
 | Database | Cloud SQL (Postgres) | Managed, auto-backups |
-| Document storage | Ephemeral (initial); GCS (target) | Deferred; see §3 and #79 |
+| Document storage | PostgreSQL (PDF bytes + chunks) | Cloud SQL-backed; evaluate GCS for high-volume documents |
 | Secrets | Secret Manager | All API keys and OAuth credentials |
 | Auth | Bearer token | Long random key; FastAPI middleware; stored in Secret Manager |
 | CI/CD | GitHub Actions → Cloud Run | Deploy on merge to main |
@@ -88,15 +88,13 @@ Scale to zero. Personal use; occasional cold starts of ~2–3s are acceptable. F
 
 ---
 
-### 3. Document Storage: Deferred
+### 3. Document Storage: PostgreSQL-backed
 
-**Decision:** Deferred from initial deploy. Ephemeral filesystem is acceptable for the initial Cloud Run baseline.
+**Current decision:** Uploaded PDF bytes are stored in the PostgreSQL `documents.file_content` column, while extracted chunks and embeddings are stored in related PostgreSQL records. In Cloud Run, Cloud SQL therefore provides persistence across container restarts and revisions.
 
-**Target implementation:** GCS (Google Cloud Storage), tracked in #79. Standard Cloud Run pattern; cheaper storage at ~$0.02/GB vs Cloud SQL's ~$0.17/GB for BLOBs; keeps the database lean.
+**Operational requirements:** Configure Cloud SQL automated backups, test restore, monitor database size, and set sensible PDF upload limits. Validate document retrieval after a redeploy before calling the deployed service ready.
 
-**Note:** Current file handling accepts PDFs only. Multi-format support (Word, txt, images) is a separate concern independent of storage location.
-
-When tackled (#79): add GCS SDK dependency, update file upload/retrieval paths, add `GCS_BUCKET_NAME` env var wired through Secret Manager.
+**Future scaling option (#79):** Move raw PDF objects to Google Cloud Storage if document volume or database storage costs justify it. Keep document metadata and retrieval chunks in PostgreSQL. GCS is an optimization, not a prerequisite for persistence in the current codebase.
 
 ---
 
@@ -192,7 +190,7 @@ Cloud Scheduler job provisioning is in scope for #88.
 7. **Gmail OAuth redirect URIs** (#129) — add Cloud Run and Vercel URLs to Google Cloud Console OAuth credentials; test Gmail OAuth flow
 8. **Backend CI/CD hardening** (#86, #191) — finish the deployment pipeline from the current backend-only workflow and migrate GitHub Actions GCP auth to Workload Identity Federation
 9. **Cloud Scheduler provisioning** (#88 follow-up) — wire the remaining polling endpoints/jobs into the deployed environment
-10. **GCS document storage** (#79) — when durable document persistence is needed
+10. **GCS document storage** (#79) — optional future offload for higher document volume or lower database storage pressure
 11. **Cold-start tuning** (#87) — optional; revisit once cloud baseline is running
 
 ---
@@ -200,7 +198,7 @@ Cloud Scheduler job provisioning is in scope for #88.
 ## Things Not to Forget
 
 - **Bearer token** — `AGENT_API_KEY` must be set in both Secret Manager (for Cloud Run) and Vercel env vars before any API calls work end-to-end; without it the backend will reject all requests, and non-local startup should fail immediately
-- **GCS migration is not a blocker** — ephemeral storage is acceptable for the initial deploy; documents will not persist across container restarts until #79 is done
+- **PDF persistence** — current uploads are stored in PostgreSQL; verify Cloud SQL backups/restores and document retrieval after redeploy. GCS offload is a future scaling option.
 - **Gmail OAuth redirect URIs** — must be updated in Google Cloud Console to include Cloud Run and Vercel URLs before Gmail polling works in production (#129)
 - **Cloud SQL connectivity** — the current production path uses the Cloud SQL Auth Connector socket mount from Cloud Run; no VPC connector is required by the runbooks
 - **Cloud Scheduler jobs** — required for email polling and scheduled task triggers when running at `min-instances=0` (scale to zero); provisioned in #88
