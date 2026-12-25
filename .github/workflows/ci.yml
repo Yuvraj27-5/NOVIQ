@@ -176,6 +176,12 @@ jobs:
       - name: Run deterministic repository checks
         run: |
           python tests/run_repo_checks.py
+          python scripts/verify_pwa.py
+
+      - name: Validate Docker Compose configuration
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
 
   tests-and-repo-checks:
     name: tests-and-repo-checks
