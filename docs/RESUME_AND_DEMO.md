@@ -16,8 +16,8 @@ NOVIQ is a portfolio project based on the MIT-licensed Personal Agent project. P
 ### Claims to avoid until verified
 
 - Do not claim public multi-user support, tenant isolation, production uptime, deployed users, Play Store approval, voice assistant support, or real-time performance benchmarks.
-- Do not claim the frontend production build passes until the current GitHub Actions run is green.
-- Do not claim a security audit or zero known vulnerabilities. The initial CI install reported npm audit advisories; review and resolve these before a public release.
+- The current CI validation has passed: 78 frontend tests, frontend lint, Next.js production build, backend unit tests, and 19 repository checks.
+- The production-only npm audit gate reports zero high/critical vulnerabilities. The full development/test dependency tree still has 5 high and 18 moderate advisories; do not claim the entire dependency tree is vulnerability-free.
 - Do not claim authorship of the upstream Personal Agent implementation. Describe NOVIQ as an extension/derivative project and retain the MIT license and attribution.
 
 ## Recommended live demo (3–5 minutes)
@@ -42,8 +42,8 @@ Be ready to explain:
 
 ## Release evidence to collect
 
-- A green GitHub Actions run for the exact release commit.
-- Successful frontend production build and backend test output.
+- Keep a green GitHub Actions run attached to the exact release commit.
+- Capture a fresh CI run after any future dependency or application-code changes.
 - Screenshots captured from the running application (not concept mockups).
 - A short screen recording of the demo flow.
 - A deployed HTTPS URL and a health/chat smoke-test record, once deployment is completed.
