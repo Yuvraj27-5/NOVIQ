@@ -18,10 +18,10 @@ export default function ConversationList({
           <nav className="noviq-side-nav" aria-label="Main navigation">
             <Link href="/" className={`noviq-nav-link ${currentView === "chat" ? "active" : ""}`} aria-current={currentView === "chat" ? "page" : undefined}><span>⌂</span>Home</Link>
             <a href="#chat-container" className="noviq-nav-link"><span>▤</span>Chat</a>
-            <a href="#documents" className="noviq-nav-link"><span>▧</span>Documents</a>
+            <a href="#documents" className="noviq-nav-link" onClick={(event) => { event.preventDefault(); document.getElementById("noviq-context-tab")?.click(); }}><span>▧</span>Documents</a>
             <Link href="/activity" className={`noviq-nav-link ${currentView === "activity" ? "active" : ""}`} aria-current={currentView === "activity" ? "page" : undefined}><span>◷</span>Activity</Link>
             <Link href="/metrics" className={`noviq-nav-link ${currentView === "metrics" ? "active" : ""}`} aria-current={currentView === "metrics" ? "page" : undefined}><span>▥</span>Metrics</Link>
-            <a href="#tools" className="noviq-nav-link"><span>✧</span>Tools</a>
+            <a href="#tools" className="noviq-nav-link" onClick={(event) => { event.preventDefault(); document.getElementById("noviq-tools-tab")?.click(); }}><span>✧</span>Tools</a>
           </nav>
           <div className="noviq-sidebar-divider" />
           <div className="panel-header noviq-session-heading">
