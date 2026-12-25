@@ -1,6 +1,5 @@
 # NOVIQ
 
-[![CI](https://github.com/Yuvraj27-5/NOVIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuvraj27-5/NOVIQ/actions/workflows/ci.yml)
 
 **Think. Remember. Assist.**
 
