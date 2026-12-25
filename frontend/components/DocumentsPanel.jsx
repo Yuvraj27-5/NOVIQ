@@ -84,6 +84,7 @@ export default function DocumentsPanel({
             <div className="right-panel-tabs">
               <button
                 type="button"
+                id="noviq-context-tab"
                 className={`right-panel-tab ${activeTab === "context" ? "active" : ""}`}
                 onClick={() => setActiveTab("context")}
               >
@@ -91,6 +92,7 @@ export default function DocumentsPanel({
               </button>
               <button
                 type="button"
+                id="noviq-tools-tab"
                 className={`right-panel-tab ${activeTab === "tools" ? "active" : ""}`}
                 onClick={() => setActiveTab("tools")}
               >
