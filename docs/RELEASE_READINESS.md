@@ -15,6 +15,7 @@ The latest GitHub Actions run on the reviewed source passed:
 - Backend unit-test job.
 - Frontend lint, 78 Jest tests, and Next.js production build.
 - Deterministic repository checks (19 checks).
+- PWA asset verification (11/11) and Docker Compose configuration validation.
 - Production dependency security gate: `npm audit --omit=dev --audit-level=high` found no production high/critical advisories.
 
 The full npm audit still reports **5 high and 18 moderate advisories** in the development/test dependency tree. These are not reported by the production-only audit, but should be reviewed and cleaned up as part of ongoing maintenance. Do not claim that the entire dependency tree is vulnerability-free.
