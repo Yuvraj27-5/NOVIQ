@@ -1022,6 +1022,7 @@ export default function WorkspaceApp({ view, currentPath, initialConversationId 
       className={`app-root ${leftCollapsed ? "left-collapsed" : ""} ${rightCollapsed ? "right-collapsed" : ""} ${resizingSidebar ? "resizing" : ""}`}
     >
       <ConversationList
+        currentView={view}
         conversations={conversations}
         currentConversationId={currentConversationId}
         runStateByConversation={runStateByConversation}
