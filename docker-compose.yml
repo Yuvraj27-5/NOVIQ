@@ -67,6 +67,11 @@ services:
       - PORT=${DOCKER_FRONTEND_PORT:-3001}
       - API_BASE_URL=${DOCKER_API_BASE_URL:-http://personal-agent:${DOCKER_API_PORT:-8001}}
       - AGENT_API_KEY=${AGENT_API_KEY:-local-dev-proxy-token}
+      - AUTH_SECRET=${AUTH_SECRET:-}
+      - AUTH_GOOGLE_ID=${AUTH_GOOGLE_ID:-}
+      - AUTH_GOOGLE_SECRET=${AUTH_GOOGLE_SECRET:-}
+      - AUTH_ALLOWED_EMAILS=${AUTH_ALLOWED_EMAILS:-}
+      - AUTH_TRUST_HOST=${AUTH_TRUST_HOST:-true}
     depends_on:
       personal-agent:
         condition: service_healthy
