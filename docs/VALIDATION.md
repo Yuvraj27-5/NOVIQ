@@ -21,6 +21,7 @@ The full dependency audit still reports **5 high and 18 moderate advisories** in
 
 - Python syntax compilation: **97 Python files compiled successfully** during the preparation pass.
 - PWA source verification: **11/11 checks passed** for the manifest, service worker, offline route, icons, and API/document cache exclusions.
+- Docker Compose configuration: **passed** — `docker compose config --quiet` validates the base and local override files with the example environment.
 - ZIP archive integrity: verified for the prepared project archive.
 - Secret-file scan: no `.env`, private key, PEM, or credentials-named files were found in the prepared source tree at the time of the scan.
 
