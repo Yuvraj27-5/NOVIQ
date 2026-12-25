@@ -187,6 +187,39 @@ jobs:
         run: |
           python tests/run_repo_checks.py
 
+  commit_patched_dependencies:
+    name: commit-patched-dependencies
+    runs-on: ubuntu-latest
+    needs:
+      - backend_tests
+      - frontend_tests
+      - repo_checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'ci(security): enable one-time lockfile commit'
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download audited lockfile
+        uses: actions/download-artifact@v4
+        with:
+          name: noviq-audited-package-lock
+          path: /tmp/noviq-audit
+
+      - name: Commit dependency security updates
+        run: |
+          cp /tmp/noviq-audit/package-lock.json frontend/package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/package-lock.json
+          if git diff --cached --quiet; then
+            echo "No dependency lockfile changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(frontend): patch npm dependency advisories"
+          git push origin HEAD:main
+
   tests-and-repo-checks:
     name: tests-and-repo-checks
     runs-on: ubuntu-latest
