@@ -1,35 +1,34 @@
 # Vercel Frontend Deployment Runbook
 
-Frontend deployment for issue #127. This assumes the Next.js proxy route from #132 is already in place.
-
-Related issues: #127 (Vercel frontend), #132 (Next.js proxy route), #85 (Cloud Run backend), #129 (Gmail OAuth redirects).
-
----
+This runbook deploys NOVIQ as an **owner-only private beta**. The current backend uses a shared `default` user identity; do not enable public sign-up or invite additional users until request-scoped identity and data isolation are implemented and tested.
 
 ## Prerequisites
 
-- Cloud Run backend deployed or deployable from this repo
-- Cloud Run service URL available or discoverable with `gcloud`
-- `AGENT_API_KEY` already created in Secret Manager or otherwise available
-- Vercel account with access to the target GitHub repo
-- `vercel` CLI installed and authenticated, or dashboard access as a fallback
+- Cloud Run backend deployed or deployable from this repository.
+- Cloud Run service URL available.
+- Backend secrets created in Google Secret Manager.
+- Vercel account connected to `Yuvraj27-5/NOVIQ`.
+- A Google Cloud OAuth **Web application** client for NextAuth sign-in.
+- Vercel CLI authenticated, or access to the Vercel dashboard.
 
-The production env contract is:
+## 1. Configure Google sign-in
 
-- `API_BASE_URL=<bare Cloud Run service URL>`
-- `AGENT_API_KEY=<bearer token>`
+In Google Cloud Console → APIs & Services → Credentials, create or select an OAuth 2.0 Client ID of type **Web application**.
 
-Do not use `NEXT_PUBLIC_API_BASE_URL` or any public env var for the token.
+For the first production deployment, add:
 
----
+- Authorized JavaScript origin: `https://YOUR-VERCEL-DOMAIN`
+- Authorized redirect URI: `https://YOUR-VERCEL-DOMAIN/api/auth/callback/google`
 
-## 1. Get the Cloud Run backend URL
+Use the exact production domain assigned by Vercel. Add localhost origins and `http://localhost:3000/api/auth/callback/google` only if you need local development. The NextAuth sign-in callback is different from the optional Gmail integration callback.
+
+## 2. Get the backend URL and token
 
 If the backend is already deployed:
 
 ```bash
 PROJECT_ID="your-gcp-project-id"
-REGION="your-gcp-region"  # e.g. europe-west2 for London
+REGION="your-gcp-region"
 
 gcloud run services describe personal-agent-backend \
   --region="${REGION}" \
@@ -37,167 +36,112 @@ gcloud run services describe personal-agent-backend \
   --format="value(status.url)"
 ```
 
-Expected output:
-
-```text
-https://personal-agent-backend-<hash>-uc.a.run.app
-```
-
-If no service URL exists yet, deploy the backend first using [`cloud-run-setup.md`](cloud-run-setup.md).
-
----
-
-## 2. Get the bearer token
-
-If the token is stored in Secret Manager:
+Retrieve the backend bearer token without pasting it into chat or committing it:
 
 ```bash
-PROJECT_ID="your-gcp-project-id"
-
 gcloud secrets versions access latest \
   --secret=personal-agent-agent-api-key \
   --project="${PROJECT_ID}"
 ```
 
-You need this value for the private Vercel `AGENT_API_KEY` env var.
+The frontend uses this token only in its server-side API proxy. Never use a `NEXT_PUBLIC_*` variable for it.
 
----
+## 3. Link the Vercel project
 
-## 3. Install and authenticate the Vercel CLI
-
-If `vercel` is not installed:
-
-```bash
-npm install -g vercel
-```
-
-Authenticate:
-
-```bash
-vercel login
-```
-
-If CLI setup is blocked, use the Vercel dashboard as a fallback and keep the same env var names described below.
-
----
-
-## 4. Link or create the Vercel project
-
-From the frontend directory:
+From the repository's frontend directory:
 
 ```bash
 cd frontend
 vercel link
 ```
 
-Choose the existing project if one already exists; otherwise create a new one. Keep the project rooted at `frontend/`.
+Select the existing project or create one. Ensure the Vercel project root directory is `frontend`.
 
-If Git integration is offered, enable it so pushes can trigger future preview/production deploys automatically.
+## 4. Configure production environment variables
 
----
+Configure these in Vercel → Project → Settings → Environment Variables. Set them for **Production**. Do not enable Preview deployments with the owner session until you have deliberately configured preview access.
 
-## 5. Configure Vercel environment variables
+| Variable | Value |
+|---|---|
+| `AUTH_SECRET` | A fresh, strong random secret (generate locally; never commit it) |
+| `AUTH_GOOGLE_ID` | Google OAuth Web Client ID |
+| `AUTH_GOOGLE_SECRET` | Google OAuth Web Client Secret |
+| `AUTH_ALLOWED_EMAILS` | The one Google account email permitted to sign in |
+| `API_BASE_URL` | Bare Cloud Run origin, e.g. `https://service-xxxxx-uc.a.run.app` |
+| `AGENT_API_KEY` | Same bearer token configured in Cloud Run Secret Manager |
 
-Set both env vars for `production` and `preview`:
+Generate an `AUTH_SECRET` locally, for example:
 
 ```bash
-cd frontend
-vercel env add API_BASE_URL production
-vercel env add API_BASE_URL preview
-vercel env add AGENT_API_KEY production
-vercel env add AGENT_API_KEY preview
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Use the bare Cloud Run origin for `API_BASE_URL`, for example:
+Do not share or paste any secret into this conversation. Do not append `/api/v1` to `API_BASE_URL`. The Next.js proxy maps browser requests to the backend routes.
 
-```text
-https://personal-agent-backend-<hash>-uc.a.run.app
-```
-
-Do not append `/api/v1`. The Next.js proxy route maps browser requests onto the backend paths itself.
-
----
-
-## 6. Run the first deploy
-
-From `frontend/`:
+## 5. Deploy the frontend
 
 ```bash
 vercel --prod
 ```
 
-Record the production frontend URL, for example:
+Record the production origin, for example `https://your-project.vercel.app`.
 
-```text
-https://personal-agent.vercel.app
-```
+If the domain changes, update the Google OAuth authorized origin and callback URI, then redeploy.
 
-If preview deployments are enabled through Git integration, keep the preview URL as a secondary verification target.
+## 6. Update backend CORS
 
----
-
-## 7. Redeploy the backend with the Vercel origin
-
-After the first Vercel deploy, update backend CORS:
+After the Vercel origin is known, redeploy the backend with the exact origin:
 
 ```bash
 PROJECT_ID="your-gcp-project-id"
-REGION="your-gcp-region"  # e.g. europe-west2 for London
-VERCEL_URL="https://personal-agent.vercel.app"
+REGION="your-gcp-region"
+VERCEL_URL="https://your-project.vercel.app"
 
 VERCEL_URL="${VERCEL_URL}" \
   deploy/deploy-backend.sh --project "${PROJECT_ID}" --region "${REGION}"
 ```
 
-This refreshes the Cloud Run service with the correct frontend origin in the allowlist.
+The backend must have `ENVIRONMENT=production`, `AGENT_API_KEY`, `GEMINI_API_KEY` (or a supported model key), `DATABASE_URL`, and `ALLOWED_ORIGINS` set through Cloud Run and Secret Manager. Never deploy with a blank API key or wildcard CORS.
 
----
+## 7. Verify the deployment
 
-## 8. Verify the deployed path
-
-Verify the backend directly:
+Check backend health using the bearer token:
 
 ```bash
 PROJECT_ID="your-gcp-project-id"
-REGION="your-gcp-region"  # e.g. europe-west2 for London
+REGION="your-gcp-region"
 AGENT_API_KEY="$(gcloud secrets versions access latest \
-  --secret=personal-agent-agent-api-key \
-  --project="${PROJECT_ID}")"
+  --secret=personal-agent-agent-api-key --project="${PROJECT_ID}")"
 SERVICE_URL="$(gcloud run services describe personal-agent-backend \
-  --region="${REGION}" \
-  --project="${PROJECT_ID}" \
-  --format="value(status.url)")"
+  --region="${REGION}" --project="${PROJECT_ID}" --format="value(status.url)")"
 
 curl -sSf -H "Authorization: Bearer ${AGENT_API_KEY}" \
   "${SERVICE_URL}/api/v1/health"
 ```
 
-Verify the Vercel proxy path:
+Then verify in a private/incognito browser window:
 
-```bash
-curl -sSf "https://<your-project>.vercel.app/api/agent/health"
-```
+- Google sign-in accepts the allowlisted account and rejects an unlisted account.
+- The app loads after sign-in and redirects unauthenticated visitors to `/login`.
+- A new chat works and persists after refresh.
+- A synthetic sample PDF can be uploaded and queried.
+- Web research and tool activity work.
+- Sign-out invalidates the browser session.
+- The browser's network panel never exposes `AGENT_API_KEY`.
+- Backend restart does not lose PostgreSQL data.
 
-Then do a browser smoke test:
+The frontend proxy health route is `/api/agent/health`; it requires an authenticated browser session.
 
-- Load `/`
-- Confirm the app renders without client-side secret exposure
-- Trigger one agent request through `/api/agent/...`
-- Confirm activity/metrics pages load
+## 8. Optional Gmail integration
 
----
-
-## 9. Record URLs for follow-up work
-
-Keep both deployed origins available for later tasks:
-
-- Cloud Run service URL for scheduler jobs and backend checks
-- Vercel production URL for CORS and Gmail OAuth redirect updates in #129
-
-Gmail callback target for auth-enabled deployments should use the frontend proxy:
+Gmail OAuth is separate from NextAuth Google sign-in. Enable it only after creating the required Gmail integration secrets and encryption key in Secret Manager. Its callback URI is:
 
 ```text
-<VERCEL_URL>/api/agent/gmail/callback
+https://YOUR-VERCEL-DOMAIN/api/agent/gmail/callback
 ```
 
-The Vercel origin should also be added to the Google Cloud OAuth client configuration when #129 is implemented.
+Do not add this callback unless the Gmail integration is intentionally enabled and configured.
+
+## Release boundary
+
+This procedure creates a private, single-owner beta. It does **not** make NOVIQ a public multi-user service. Public release still requires request-scoped user identity and authorization throughout conversations, documents, memory, background jobs, and integrations; isolation tests; durable object storage; dependency/security review; privacy policy; and operational monitoring. Google Play distribution additionally requires a signed Android bundle, Digital Asset Links, store declarations, and Google's review.
