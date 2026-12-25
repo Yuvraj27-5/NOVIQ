@@ -1,5 +1,7 @@
 # NOVIQ
 
+[![CI](https://github.com/Yuvraj27-5/NOVIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuvraj27-5/NOVIQ/actions/workflows/ci.yml)
+
 **Think. Remember. Assist.**
 
 NOVIQ is an AI personal assistant designed to help you think through questions, work with your documents, research information, and keep useful context across conversations. It is built on a modular agent backend and a web workspace.
@@ -54,7 +56,7 @@ flowchart LR
 
 - Docker Desktop / Docker Engine with the Compose plugin (recommended)
 - A Gemini API key (or configure another supported provider)
-- Node.js 20.9+ and Python 3.11+ for optional non-Docker development
+- Node.js 22.13+ and Python 3.11+ for optional non-Docker development
 
 ### 1. Configure environment
 
@@ -110,6 +112,7 @@ npm run dev
 Frontend checks (from `frontend/`):
 
 ```bash
+npm audit --omit=dev --audit-level=high
 npm test -- --runInBand
 npm run lint
 npm run build
@@ -122,7 +125,7 @@ python tests/run_repo_checks.py
 python tests/run_unit_tests.py
 ```
 
-Some backend tests require the dependencies in `backend/requirements.txt` and a dedicated test PostgreSQL database. Configure `TEST_DATABASE_URL` as described in `.env.example`; do not point tests at production or personal runtime data. See [`docs/VALIDATION.md`](docs/VALIDATION.md) for the checks run while preparing this archive and their current limitations.
+Backend tests run against a dedicated PostgreSQL test database. Configure `TEST_DATABASE_URL` as described in `.env.example`; never point tests at production or personal runtime data. The production dependency audit is gated in CI; development/test dependency advisories are tracked separately. See [`docs/VALIDATION.md`](docs/VALIDATION.md) for current evidence and limitations.
 
 ## Repository structure
 
@@ -144,6 +147,15 @@ The web client includes a PWA manifest, app icons, and an offline fallback shell
 - Do not commit `.env`, OAuth tokens, cookies, database dumps, or user documents.
 - Use a dedicated test database for automated tests.
 - Review authentication and access-control configuration before exposing an instance publicly. The current backend maps application data to a shared `default` user; public multi-user deployment is blocked until this is replaced with authenticated per-user identity and isolation.
+
+## Portfolio and deployment
+
+- [Resume bullets, interview talking points, and demo script](docs/RESUME_AND_DEMO.md)
+- [Release readiness and known limitations](docs/RELEASE_READINESS.md)
+- [Cloud Run backend deployment](docs/cloud-run-setup.md)
+- [Vercel frontend deployment](docs/vercel-setup.md)
+
+PDF bytes, extracted chunks, and embeddings are persisted in PostgreSQL. Production deployments must still verify Cloud SQL backups and restore behavior.
 
 ## Attribution and license
 
