@@ -230,6 +230,23 @@ const ChatPanel = forwardRef(function ChatPanel({
         </div>
       </header>
 
+      {messages.length === 0 && !isLoadingMessages ? (
+        <section className="noviq-welcome-banner" aria-label="Welcome to NOVIQ">
+          <div className="noviq-welcome-copy">
+            <p className="noviq-welcome-kicker">YOUR PERSONAL AI WORKSPACE</p>
+            <h2>Welcome back. <span>Let’s make something meaningful.</span></h2>
+            <p>Your intelligent assistant is ready to help you think, research, and work with your knowledge.</p>
+            <div className="noviq-feature-chips">
+              <span>✦ Smart Chat</span><span>▤ Document Q&amp;A</span><span>◎ Web Research</span><span>◈ Agent Tools</span>
+            </div>
+          </div>
+          <div className="noviq-welcome-art" aria-hidden="true">
+            <div className="noviq-art-orbit orbit-one" /><div className="noviq-art-orbit orbit-two" />
+            <div className="noviq-art-core">N</div><span className="noviq-art-spark spark-one">✦</span><span className="noviq-art-spark spark-two">✧</span>
+          </div>
+        </section>
+      ) : null}
+
       {hasSelectedDocuments && (
         <section className="active-context-bar">
           <div className="selected-documents-strip" aria-label="Selected documents">
