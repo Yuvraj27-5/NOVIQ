@@ -120,6 +120,12 @@ jobs:
           cd frontend
           npm ci
 
+      - name: Apply non-breaking dependency security fixes
+        run: |
+          cd frontend
+          npm audit fix --package-lock-only --ignore-scripts || true
+          npm ci
+
       - name: Report dependency security advisories
         run: |
           cd frontend
@@ -146,6 +152,15 @@ jobs:
           npm run lint
           npm run test
           npm run build
+
+      - name: Upload audited package lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noviq-audited-package-lock
+          path: frontend/package-lock.json
+          if-no-files-found: error
+          retention-days: 1
 
   repo_checks:
     name: repo-checks
