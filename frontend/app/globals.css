@@ -1756,3 +1756,16 @@ body::before { opacity: .14; background-size: 42px 42px; }
   .noviq-art-orbit.orbit-two { width:88px; height:88px; }
   .noviq-art-spark { font-size:15px; }
 }
+
+@media (max-width: 1120px) {
+  .app-root > .panel-right {
+    display:block !important;
+    grid-column:1;
+    max-height:58vh;
+    overflow:auto;
+    border:1px solid rgba(151,143,255,.18);
+    border-radius:16px;
+    background:rgba(8,9,26,.96);
+  }
+  .app-root > .panel-left .collapse-button { display:none; }
+}
